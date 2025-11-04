@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrandPixelFindYourPixel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>BrandPixelFindYourPixel</h1>
+    <p>Compra il tuo pixel, lascia il tuo segno sul muro digitale!</p>
+  </header>
+
+  <main>
+    <!-- Contatore pixel liberi -->
+    <div id="pixel-counter" style="margin: 10px 0; font-weight: bold;">
+      Pixel liberi: <span id="free-pixels">0</span>
+    </div>
+
+    <section id="pixel-wall"></section>
+
+    <div id="buy-section">
+      <h2>Compra il tuo Pixel</h2>
+      <form id="pixel-form">
+        <input type="text" id="logoUrl" placeholder="URL del logo">
+        <input type="text" id="linkUrl" placeholder="Link cliccabile">
+        <button type="submit">Acquista Pixel (€5)</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
