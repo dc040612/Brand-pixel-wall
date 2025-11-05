@@ -3,18 +3,27 @@ const pixelForm = document.getElementById("pixel-form");
 const logoInput = document.getElementById("logoUrl");
 const linkInput = document.getElementById("linkUrl");
 
-const ROWS = 500;   
-const COLS = 1000;  
+const ROWS = 500;
+const COLS = 1000;
 
+// Recupera i pixel salvati
 let pixels = JSON.parse(localStorage.getItem("pixels")) || [];
+
+// Se è la prima volta che si apre il sito, crea tutti i pixel vuoti
+if (pixels.length === 0) {
+  for (let i = 0; i < ROWS * COLS; i++) {
+    pixels.push({ logo: null, link: null });
+  }
+}
 
 for (let i = 0; i < ROWS * COLS; i++) {
   const div = document.createElement("div");
   div.classList.add("pixel");
   div.dataset.index = i;
 
+  // Rende il pixel cliccabile (funziona anche da telefono)
   div.addEventListener("click", () => {
-    if (pixels[i] && pixels[i].link) {
+    if (pixels[i].link) {
       window.open(pixels[i].link, "_blank");
     } else {
       selectPixel(div);
@@ -22,14 +31,7 @@ for (let i = 0; i < ROWS * COLS; i++) {
   });
 
   pixelWall.appendChild(div);
-
-  if (!pixels[i]) {
-    pixels[i] = { element: div, logo: null, link: null };
-  } else {
-    pixels[i].element = div;
-  }
-
-  updatePixel(pixels[i]);
+  updatePixel(div, pixels[i]);
 }
 
 let selectedPixel = null;
@@ -46,32 +48,27 @@ function selectPixel(div) {
   if (logo) selectedPixel.logo = logo;
   if (link) selectedPixel.link = link;
 
-  updatePixel(selectedPixel);
+  updatePixel(div, selectedPixel);
 
   localStorage.setItem("pixels", JSON.stringify(pixels));
-}
-
-function updatePixel(pixel) {
-  if (pixel.logo) {
-    pixel.element.style.background = `url(${pixel.logo}) no-repeat center`;
-    pixel.element.style.backgroundSize = `contain`;
-  } else {
-    pixel.element.style.background = "#ddd";
-  }
-
-  if (!pixel.logo && !pixel.link) {
-    pixel.element.classList.add("free");
-  } else {
-    pixel.element.classList.remove("free");
-  }
-
-  pixel.element.classList.add("flash");
-  setTimeout(() => pixel.element.classList.remove("flash"), 500);
-
   updateFreePixelCounter();
 }
 
-pixelForm.addEventListener("submit", function(e) {
+function updatePixel(div, pixel) {
+  if (pixel.logo) {
+    div.style.background = `url(${pixel.logo}) no-repeat center`;
+    div.style.backgroundSize = `contain`;
+    div.classList.remove("free");
+  } else {
+    div.style.background = "#ddd";
+    div.classList.add("free");
+  }
+
+  div.classList.add("flash");
+  setTimeout(() => div.classList.remove("flash"), 500);
+}
+
+pixelForm.addEventListener("submit", function (e) {
   e.preventDefault();
   const logo = logoInput.value.trim();
   const link = linkInput.value.trim();
@@ -81,19 +78,22 @@ pixelForm.addEventListener("submit", function(e) {
     return;
   }
 
-  const freePixel = pixels.find(p => !p.logo && !p.link);
-  if (!freePixel) {
+  const freePixelIndex = pixels.findIndex(p => !p.logo && !p.link);
+  if (freePixelIndex === -1) {
     alert("Tutti i pixel sono già occupati!");
     return;
   }
 
-  freePixel.logo = logo;
-  freePixel.link = link;
-  updatePixel(freePixel);
+  pixels[freePixelIndex].logo = logo;
+  pixels[freePixelIndex].link = link;
 
-  alert("Hai acquistato il pixel numero: " + pixels.indexOf(freePixel));
+  const div = document.querySelector(`.pixel[data-index="${freePixelIndex}"]`);
+  updatePixel(div, pixels[freePixelIndex]);
+
+  alert("Hai acquistato il pixel numero: " + freePixelIndex);
 
   localStorage.setItem("pixels", JSON.stringify(pixels));
+  updateFreePixelCounter();
 
   logoInput.value = "";
   linkInput.value = "";
@@ -101,6 +101,12 @@ pixelForm.addEventListener("submit", function(e) {
 
 function updateFreePixelCounter() {
   const freeCount = pixels.filter(p => !p.logo && !p.link).length;
-  const counter = document.getElementById('free-pixels');
-  if(counter) counter.textContent = freeCount;
+  const counter = document.getElementById("free-pixels");
+  if (counter) counter.textContent = freeCount.toLocaleString("it-IT");
 }
+
+// ✅ Mostra il contatore appena la pagina è caricata
+updateFreePixelCounter();
+
+// ✅ Permette lo scroll sul telefono
+document.body.style.overflow = "auto";
